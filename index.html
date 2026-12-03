@@ -1,1 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case File 2.3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IM+Fell+English:ital@1&family=Work+Sans:wght@400;600;700&display=swap">
+<style>
+/* VOICE: playful detective game, but clear enough to run with no teacher
+   IDEA: a manila police case folder from the Cyprus garrison, files unlocked one by one
+   PICTURE: the open folder with a red stamp and six evidence tags that fill with letters
+   COLOUR and TYPE: manila ground, paper cards, black ink, red stamp; Special Elite titles, Work Sans body, IM Fell quotes
+   LAYOUT: folder header, a 65-minute pace bar, file tabs, one file open at a time */
+:root{color-scheme:light dark;
+--bg:light-dark(#e6c67f,#241d12);--paper:light-dark(#fffaf0,#33291b);--ink:light-dark(#1d1a16,#f4ead4);
+--soft:light-dark(#6b5c43,#c9b894);--line:light-dark(#d8c49a,#54452d);--red:light-dark(#b3122e,#ff6b7d);
+--ok:light-dark(#2f6b3a,#7fd08c);--tab:light-dark(#d7b468,#3d321f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px)}
+h1,h2,.tw{font-family:"Special Elite","Courier New",monospace;font-weight:400}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-size:clamp(24px,3.4vw,32px);line-height:1.1;margin:0 0 6px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.sub{color:var(--soft);margin:0 0 14px}
+.fig svg{width:100%;height:auto;display:block}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tag{width:46px;height:58px;background:var(--paper);border:2px solid var(--ink);border-radius:6px 6px 6px 6px;display:grid;place-items:center;font:28px "Special Elite",monospace;position:relative}
+.tag::before{content:"";position:absolute;top:6px;width:8px;height:8px;border-radius:50%;border:2px solid var(--ink)}
+.tag.on{background:var(--red);color:#fff;border-color:var(--red)}
+.card{background:var(--paper);border-radius:4px 14px 14px 14px;padding:clamp(18px,3vw,32px);box-shadow:0 2px 0 var(--line),0 12px 30px #0002;margin-top:0}
+.pace{margin:22px 0 0}
+.bar{display:flex;height:28px;border-radius:6px;overflow:hidden;border:2px solid var(--ink);position:relative;background:var(--paper)}
+.seg{font-size:12px;display:grid;place-items:center;border-right:1px solid var(--line);white-space:nowrap;overflow:hidden;color:var(--soft)}
+.seg.done{background:var(--ok);color:#fff}
+.mark{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--red);transition:left .5s}
+.paceinfo{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:6px;font-weight:600}
+.clock{font:22px "Special Elite",monospace}
+.warn{color:var(--red)}
+.tabs{display:flex;gap:4px;margin-top:22px;overflow-x:auto;padding-top:4px}
+.tabs button{flex:none;border:0;background:var(--tab);color:var(--ink);font:15px "Special Elite",monospace;padding:10px 14px;border-radius:10px 10px 0 0;cursor:pointer;min-height:44px}
+.tabs button.cur{background:var(--paper)}
+.tabs button:disabled{opacity:.45;cursor:not-allowed}
+.read{border-left:4px solid var(--red);padding:6px 12px;margin:14px 0;background:light-dark(#fbefd6,#2a2216)}
+.q{border-top:1px dashed var(--line);padding:14px 0}
+.q p{margin:0 0 8px}
+.q i,.quote{font-family:"IM Fell English",Georgia,serif;font-size:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=text],textarea{font:16px "Work Sans",sans-serif;padding:10px 12px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);min-height:44px}
+input[type=text]{flex:1 1 200px}
+textarea{width:100%;min-height:88px;resize:vertical}
+button.b{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
+button.b.alt{background:transparent;color:var(--ink)}
+button.b:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.fb{font-weight:600;margin-top:6px;min-height:1.4em}
+.good{color:var(--ok)}.bad{color:var(--red)}
+.hint{color:var(--soft);font-style:italic;margin-top:6px}
+.opt{display:block;text-align:left;width:100%;margin:6px 0;background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:10px 12px;font:16px "Work Sans",sans-serif;cursor:pointer;min-height:44px}
+.opt:hover{border-color:var(--ink)}
+.stamp{display:inline-block;border:3px solid var(--red);color:var(--red);font:20px "Special Elite",monospace;padding:4px 12px;transform:rotate(-4deg);margin:8px 0}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--soft);font-size:14px}
+ol.steps{padding-left:22px}ol.steps li{margin:6px 0}
+.score{font:20px "Special Elite",monospace}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+label{font-weight:600;display:block;margin:12px 0 4px}
+.report{font:14px/1.5 ui-monospace,Menlo,monospace;min-height:260px}
+footer{color:var(--soft);font-size:14px;margin-top:24px}
+@keyframes pop{from{transform:scale(1.8) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+.tag.new{animation:pop .5s ease-out}
+@media (prefers-reduced-motion:reduce){.tag.new{animation:none}.mark{transition:none}}
+@media(max-width:700px){.top{grid-template-columns:minmax(0,1fr)}.grid2{grid-template-columns:minmax(0,1fr)}.seg span{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Case File 2.3: The Night of the Brawl</h1>
+      <p class="sub"><i>Othello</i>, Act 2, Scene 3 · EAE4U · a 65-minute investigation for teams of 2 or 3, with no teacher needed</p>
+      <div class="row"><span class="score" id="score">Credibility: 100</span></div>
+      <div class="tags" id="tags" aria-label="Evidence tags collected"></div>
+    </div>
+    <div class="fig" aria-hidden="true">
+      <svg viewBox="0 0 420 270">
+        <path d="M20 40 h110 l18 -22 h120 l14 22 h118 v220 h-380z" fill="#c99a45"/>
+        <path d="M20 40 h380 v220 h-380z" fill="#d9ac55"/>
+        <rect x="52" y="62" width="300" height="186" fill="#fffaf0" transform="rotate(-3 200 150)"/>
+        <rect x="70" y="56" width="300" height="190" fill="#fffdf6" stroke="#e5d6b4"/>
+        <text x="90" y="92" font-family="Special Elite, monospace" font-size="17" fill="#1d1a16">CYPRUS WATCH · INCIDENT REPORT</text>
+        <g stroke="#cbbd9b" stroke-width="2"><line x1="90" y1="114" x2="350" y2="114"/><line x1="90" y1="136" x2="330" y2="136"/><line x1="90" y1="158" x2="345" y2="158"/><line x1="90" y1="180" x2="250" y2="180"/></g>
+        <text x="90" y="210" font-family="Special Elite, monospace" font-size="14" fill="#6b5c43">Victim: Montano, Governor</text>
+        <text x="90" y="230" font-family="Special Elite, monospace" font-size="14" fill="#6b5c43">Suspect: ???</text>
+        <g transform="rotate(-14 300 200)"><rect x="236" y="176" width="132" height="44" rx="4" fill="none" stroke="#b3122e" stroke-width="4"/>
+        <text id="stampTxt" x="302" y="206" text-anchor="middle" font-family="Special Elite, monospace" font-size="22" fill="#b3122e">UNSOLVED</text></g>
+        <text x="160" y="36" font-family="Special Elite, monospace" font-size="15" fill="#1d1a16">CASE No. 2.3</text>
+      </svg>
+    </div>
+  </header>
+
+  <section class="pace" aria-label="65-minute plan">
+    <div class="bar" id="bar"></div>
+    <div class="paceinfo"><span class="clock" id="clock">00:00 / 65:00</span><span id="paceMsg">The clock starts when you open the case.</span></div>
+  </section>
+
+  <nav class="tabs" id="tabs"></nav>
+  <main class="card" id="view"></main>
+  <footer>Your progress is saved in this browser. If you switch devices, continue on the first one. <button class="b alt" id="reset" style="margin-left:8px">Start over</button></footer>
+</div>
+
+<script>
+{
+const r=s=>s.split('').reverse().join('');
+const norm=s=>(s||'').toLowerCase().replace(/[^a-z]/g,'').replace(/^the(?=.)/,'');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PLAN=[['Briefing',4],['File 1',6],['File 2',7],['File 3',7],['File 4',6],['File 5',7],['File 6',8],['Verdict',15],['Submit',5]];
+const FILES=[
+{t:'The Order',letter:'T',story:'The wedding celebration is winding down. Othello and Desdemona head off to bed, but first the general hands someone the night watch. The moment Othello is gone, Iago goes to work on Cassio.',
+read:'From the start of the scene until Cassio agrees to go and call the Cypriot gentlemen in.',
+qs:[{p:'Who does Othello leave in charge of the guard tonight?',a:['oissac','oissaclehcim','leahcim'].map(r),h:'Othello calls him "Good Michael".'},
+{p:'Iago tries to start the party early. Fill in the blank: <i>"\'tis not yet ___ o\' th\' clock."</i>',a:['net'].map(r),h:'It\'s a number, and it\'s earlier than eleven.'},
+{p:'Cassio admits he has <i>"very poor and unhappy ___ for drinking."</i>',a:['sniarb','niarb'].map(r),h:'It\'s a part of the body you think with.'}],
+note:'Cassio says no to drinking at first. What does Iago do to change his mind? Give one tactic.'},
+{t:'The Party',letter:'H',story:'Alone for a moment, Iago tells the audience his plan. Then the drinks and the songs start, and Cassio gets louder and louder.',
+read:'Iago\'s speech about getting "but one cup" into Cassio, through the drinking songs, until Cassio leaves insisting he is not drunk.',
+qs:[{p:'In his speech, Iago calls Roderigo <i>"my sick ___."</i>',a:['loof'].map(r),h:'It\'s a word for someone who is easy to trick.'},
+{p:'According to Iago, in which country did he learn his drinking song?',a:['dnalgne'].map(r),h:'He says the people there are "most potent in potting."'},
+{p:'Cassio insists he is sober: <i>"this is my right hand, and this is my ___."</i>',a:['tfel','dnahtfel'].map(r),h:'The opposite of right.'}],
+note:'Who is really in control at this party? Give one piece of evidence from the text.'},
+{t:'The Brawl',letter:'E',story:'Once Cassio is gone, Iago spreads a rumour about him to Montano. Then Roderigo walks in, and the night falls apart.',
+read:'From Cassio\'s exit until just before Othello enters.',
+qs:[{p:'Who does Cassio chase onto the stage, threatening to beat him?',a:['ogiredor'].map(r),h:'He\'s Iago\'s "sick fool" from File 2.'},
+{p:'Who tries to hold Cassio back and gets wounded?',a:['onatnom'].map(r),h:'He\'s the governor of Cyprus.'},
+{p:'Iago sends Roderigo away: <i>"Go out and cry a ___."</i>',a:['ynitum'].map(r),h:'It\'s the word for a revolt by soldiers or sailors.'}],
+note:'Why does Iago send Roderigo to raise the alarm instead of just stopping the fight himself?'},
+{t:'The Bell',letter:'S',story:'The alarm bell wakes up the whole island. The general arrives, furious, and wants a name.',
+read:'From Othello\'s entrance until he asks Iago to explain who started it.',
+qs:[{p:'Othello demands: <i>"Silence that dreadful ___."</i>',a:['lleb'].map(r),h:'Listen to what\'s ringing in the background.'},
+{p:'Othello asks: <i>"Are we turned ___?"</i> (He means the enemy they just escaped.)',a:['skrut','kruT'].map(r),h:'It\'s the enemy fleet that sank in the storm.'},
+{p:'Othello calls one man <i>"Honest ___"</i> and asks him who began the fight. Who?',a:['ogai','ogaitsenoh'].map(r),h:'Look out for the word "honest". It\'s the most ironic word in the play.'}],
+note:'Cassio and Montano both refuse or fail to explain. Why is their silence a gift to Iago?'},
+{t:'The Report',letter:'N',story:'Iago gives his "eyewitness" account. Pay attention to what he says, and to what he leaves out.',
+read:'Iago\'s long speech to Othello, through Othello\'s judgment of Cassio.',
+qs:[{p:'Iago pretends he doesn\'t want to blame Cassio: <i>"I had rather have this ___ cut from my mouth…"</i>',a:['eugnot'].map(r),h:'It\'s what you speak with.'},
+{p:'Iago\'s report is mostly accurate. What crucial facts does he leave out?',mc:['That Cassio wounded Montano','That he got Cassio drunk himself and set Roderigo on him','That Cassio chased a man with his sword drawn','That the alarm bell was rung'],c:1,h:'Which detail would make Iago look guilty?'},
+{p:'Othello\'s judgment: <i>"Cassio, I love thee, / But never more be ___ of mine."</i>',a:['reciffo'].map(r),h:'It\'s Cassio\'s job title, in general terms.'}],
+note:'Iago tells "the truth but not the whole truth." Explain the difference using this file.'},
+{t:'The Confession',letter:'O',story:'Cassio has lost his job. Iago, the "friend," has some advice for him. Then Iago turns to the audience and tells us everything.',
+read:'From Cassio\'s lament to the end of the scene, including Iago\'s soliloquy and Roderigo\'s complaint.',
+qs:[{p:'Which word does Cassio repeat three times in a row?',a:['noitatuper'].map(r),h:'It\'s what people think of you.'},
+{p:'Iago\'s advice: <i>"Our general\'s wife is now the ___."</i>',a:['lareneg'].map(r),h:'Who really has power over Othello now?'},
+{p:'Iago\'s plan for Desdemona: <i>"So will I turn her virtue into ___."</i>',a:['hctip'].map(r),h:'It\'s a black, sticky tar.'},
+{p:'Iago to Roderigo: <i>"we work by wit, and not by ___."</i>',a:['tfarchtiw'].map(r),h:'It\'s magic, the kind Brabantio accused Othello of using.'}],
+note:'Iago asks how anyone can call him a villain when his advice is good. Answer him in 1–2 sentences.'}];
+
+const KEY='cf23-state-v1';
+let S;
+const fresh=()=>({start:null,team:'',score:100,solved:{},hinted:{},notes:{},done:[],view:0,unscr:false,v:{},newTag:-1});
+try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+
+function tags(){
+  const got=FILES.map((f,i)=>S.done[i]?f.letter:'');
+  $('tags').innerHTML=got.map((l,i)=>`<div class="tag ${l?'on':''} ${i===S.newTag?'new':''}">${l||'?'}</div>`).join('');
+  $('score').textContent='Credibility: '+S.score;
+  $('stampTxt').textContent=S.v.final?'SOLVED':'UNSOLVED';
+}
+function unlocked(i){if(i===0)return true;if(i===1)return !!S.start;if(i<=6)return !!S.done[i-2];return !!S.done[5]}
+function tabs(){
+  const names=['Briefing',...FILES.map((f,i)=>'File '+(i+1)),'Verdict'];
+  $('tabs').innerHTML=names.map((n,i)=>`<button data-tab="${i}" class="${S.view===i?'cur':''}" ${unlocked(i)?'':'disabled'}>${unlocked(i)?'':'🔒 '}${n}${i>0&&i<7&&S.done[i-1]?' ✓':''}</button>`).join('');
+}
+function stage(){if(!S.start)return 0;const d=S.done.filter(Boolean).length;return S.v.final?8:1+d}
+function pace(){
+  let acc=0;const tot=65;
+  const st=stage();
+  $('bar').innerHTML=PLAN.map((p,i)=>{const w=p[1]/tot*100;return `<div class="seg ${i<st?'done':''}" style="width:${w}%"><span>${p[0]}</span></div>`}).join('')+'<div class="mark" id="mark"></div>';
+  tick();
+}
+function tick(){
+  if(!S.start){$('mark').style.left='0';return}
+  const sec=Math.floor((Date.now()-S.start)/1000),m=Math.min(sec/60,65);
+  $('mark').style.left=`calc(${m/65*100}% - 2px)`;
+  const mm=String(Math.floor(sec/60)).padStart(2,'0'),ss=String(sec%60).padStart(2,'0');
+  $('clock').textContent=`${mm}:${ss} / 65:00`;
+  let acc=0,exp=0;for(let i=0;i<PLAN.length;i++){if(m>=acc)exp=i;acc+=PLAN[i][1]}
+  const st=stage(),msg=$('paceMsg');
+  if(sec>=65*60){msg.textContent='Time is up! Copy your report and submit it on Toddle.';msg.className='warn'}
+  else if(st<exp){msg.textContent=`Behind schedule: you should be on ${PLAN[exp][0]}. Speed up!`;msg.className='warn'}
+  else{msg.textContent=`On track. Target now: ${PLAN[exp][0]}.`;msg.className=''}
+}
+
+function briefing(){
+  return `<h2>Briefing</h2>
+  <p>Last night, someone ruined the celebration in Cyprus. A brawl broke out on the watch, the alarm bell woke up the island, and the governor, Montano, was wounded. Lieutenant Cassio has already been fired. Your team works for the Cyprus Watch, and your job is to find out who <b>really</b> caused it.</p>
+  <ol class="steps">
+   <li>Sit in teams of 2 or 3. Use one device to play and keep your copy of the play open (your book, or <a href="https://www.folger.edu/explore/shakespeares-works/othello/read/2/3/" target="_blank" rel="noopener">Act 2, Scene 3 on folger.edu</a>).</li>
+   <li>There are 6 files, and each one unlocks the next. Answer the questions using the text. One word is usually enough.</li>
+   <li>Each file ends with an <b>investigator's note</b> (1–2 sentences). Your notes go into your final report, so write real sentences.</li>
+   <li>You start with 100 credibility points. A wrong answer costs 2, and a hint costs 10.</li>
+   <li>Each solved file gives you an evidence tag. In the Verdict, the six tags reveal the password.</li>
+   <li>At the end, copy your report and submit it on Toddle. If time runs out, submit what you have.</li>
+  </ol>
+  <label for="team">Team members' names</label>
+  <div class="row"><input type="text" id="team" value="${esc(S.team)}" placeholder="e.g. Amira, Lucas, Zoé"><button class="b" id="go">${S.start?'Continue the case':'Open the case and start the clock'}</button></div>
+  <p class="fb bad" id="teamFb"></p>`;
+}
+function fileView(i){
+  const f=FILES[i];
+  const qs=f.qs.map((q,j)=>{
+    const k=i+'-'+j,ok=S.solved[k];
+    let body;
+    if(q.mc){body=ok?`<p class="good">✓ ${esc(q.mc[q.c])}</p>`:q.mc.map((o,n)=>`<button class="opt" data-mc="${k}" data-n="${n}">${esc(o)}</button>`).join('')}
+    else{body=ok?`<p class="good">✓ Solved</p>`:`<div class="row"><input type="text" id="in-${k}" aria-label="Answer"><button class="b" data-check="${k}">Check</button></div>`}
+    return `<div class="q"><p><b>Q${j+1}.</b> ${q.p}</p>${body}
+    <div class="fb" id="fb-${k}"></div>
+    ${ok?'':(S.hinted[k]?`<p class="hint">Hint: ${esc(q.h)}</p>`:`<button class="b alt" data-hint="${k}">Hint (−10)</button>`)}</div>`}).join('');
+  const all=f.qs.every((q,j)=>S.solved[i+'-'+j]);
+  return `<div class="meta"><span>File ${i+1} of 6</span><span>Target time: ${PLAN[i+1][1]} min</span></div>
+  <h2>${f.t}</h2><p>${f.story}</p>
+  <div class="read"><b>Read:</b> ${f.read}</div>${qs}
+  <label for="note-${i}">Investigator's note: ${esc(f.note)}</label>
+  <textarea id="note-${i}" data-note="${i}">${esc(S.notes[i]||'')}</textarea>
+  <div class="row" style="margin-top:10px">${S.done[i]?`<span class="stamp">FILED · Tag ${f.letter}</span><button class="b" data-tab="${i+2}">Next →</button>`:`<button class="b" id="close" data-i="${i}" ${all?'':'disabled'}>Close the file and collect the evidence tag</button>`}</div>
+  <p class="fb bad" id="closeFb">${all?'':'Solve every question to close this file.'}</p>`;
+}
+function verdict(){
+  const v=S.v;
+  let h=`<h2>The Verdict</h2><p>You have collected the tags <b class="tw">${FILES.map(f=>f.letter).join(' ')}</b>. Unscramble them to find the word that everyone in Cyprus uses for the person who planned all of this.</p>`;
+  if(!S.unscr){return h+`<div class="row"><input type="text" id="unscr" aria-label="Password"><button class="b" id="unscrBtn">Unlock</button></div><div class="fb" id="unFb"></div>`}
+  h+=`<p class="stamp">PASSWORD: HONEST</p><p class="quote">"Honest Iago." Every character in the play trusts him, and he set up the whole night.</p>
+  <p>Fill in the official charge sheet. Each charge needs a <b>quote</b> from the scene as evidence.</p>`;
+  for(let n=1;n<=3;n++)h+=`<div class="grid2"><div><label for="c${n}">Charge ${n}: what did Iago do?</label><textarea data-v="c${n}" id="c${n}">${esc(v['c'+n]||'')}</textarea></div><div><label for="e${n}">Evidence quote ${n}</label><textarea data-v="e${n}" id="e${n}">${esc(v['e'+n]||'')}</textarea></div></div>`;
+  h+=`<label for="cb">How much is Cassio to blame, from 0 (none) to 10 (all)? <span id="cbv">${v.cb??5}</span>/10</label>
+  <input type="range" min="0" max="10" id="cb" data-v="cb" value="${v.cb??5}" style="width:100%">
+  <label for="cbw">Justify your number in 2–3 sentences.</label><textarea data-v="cbw" id="cbw">${esc(v.cbw||'')}</textarea>
+  <label for="sen">Sentencing: what should Othello have asked last night that would have exposed Iago?</label><textarea data-v="sen" id="sen">${esc(v.sen||'')}</textarea>
+  <div class="row" style="margin-top:12px"><button class="b" id="build">Build our case report</button></div>
+  <div id="rep"></div>
+  <div class="read" style="margin-top:20px"><b>Finished early? Bonus mission:</b> Rewrite Iago's soliloquy ("And what's he then that says I play the villain…") as a 6–8 message private group chat between Iago and his "Villain Plans" account. Keep at least two real lines from the play, and add it to the end of your report.</div>`;
+  return h;
+}
+function report(){
+  const v=S.v;const sec=S.start?Math.floor((Date.now()-S.start)/60000):0;
+  return `CASE FILE 2.3 – OTHELLO ACT 2 SCENE 3 – EAE4U
+Team: ${S.team}
+Credibility score: ${S.score}/100 · Time used: ${sec} min
+Files closed: ${S.done.filter(Boolean).length}/6 · Password found: ${S.unscr?'HONEST':'no'}
+
+INVESTIGATOR'S NOTES
+${FILES.map((f,i)=>`File ${i+1} – ${f.t}: ${S.notes[i]||'(none)'}`).join('\n')}
+
+CHARGE SHEET – IAGO
+${[1,2,3].map(n=>`Charge ${n}: ${v['c'+n]||'(none)'}\n   Evidence: ${v['e'+n]||'(none)'}`).join('\n')}
+
+Cassio's share of the blame: ${v.cb??5}/10
+Why: ${v.cbw||'(none)'}
+
+What Othello should have asked: ${v.sen||'(none)'}
+
+BONUS:
+`;
+}
+
+function render(){
+  if(S.view>0&&!unlocked(S.view))S.view=0;
+  tags();tabs();pace();
+  $('view').innerHTML=S.view===0?briefing():S.view===7?verdict():fileView(S.view-1);
+  S.newTag=-1;save();
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.tab){S.view=+t.dataset.tab;render();window.scrollTo({top:$('tabs').offsetTop-10,behavior:'smooth'});return}
+  if(t.id==='go'){const n=$('team').value.trim();if(!n){$('teamFb').textContent='Write your team members\' names first.';return}
+    S.team=n;if(!S.start)S.start=Date.now();S.view=1;render();return}
+  if(t.dataset.check){const k=t.dataset.check,[i,j]=k.split('-').map(Number),q=FILES[i].qs[j],val=norm($('in-'+k).value);
+    if(!val)return;
+    if(q.a.map(norm).includes(val)){S.solved[k]=true;render()}
+    else{S.score=Math.max(0,S.score-2);tags();save();const fb=$('fb-'+k);fb.textContent='Not quite. Check the text again (−2).';fb.className='fb bad'}return}
+  if(t.dataset.mc){const k=t.dataset.mc,[i,j]=k.split('-').map(Number),q=FILES[i].qs[j];
+    if(+t.dataset.n===q.c){S.solved[k]=true;render()}else{S.score=Math.max(0,S.score-2);tags();save();t.disabled=true;const fb=$('fb-'+k);fb.textContent='No. Iago does mention that (−2).';fb.className='fb bad'}return}
+  if(t.dataset.hint){S.hinted[t.dataset.hint]=true;S.score=Math.max(0,S.score-10);render();return}
+  if(t.id==='close'){const i=+t.dataset.i;if((S.notes[i]||'').trim().length<20){$('closeFb').textContent='Write a real investigator\'s note (at least one full sentence) first.';return}
+    S.done[i]=true;S.newTag=i;S.view=i+2;render();return}
+  if(t.id==='unscrBtn'){if(norm($('unscr').value)==='honest'){S.unscr=true;S.v.final=true;render()}else{S.score=Math.max(0,S.score-2);tags();save();$('unFb').textContent='Not it (−2). Hint: it\'s the word Othello keeps using for Iago.';$('unFb').className='fb bad'}return}
+  if(t.id==='build'){$('rep').innerHTML=`<label for="repTxt">Your report: copy it and paste it into the Toddle assignment</label><textarea id="repTxt" class="report" readonly>${esc(report())}</textarea><div class="row" style="margin-top:8px"><button class="b" id="copy">Copy report</button><span id="cpFb" class="fb"></span></div>`;return}
+  if(t.id==='copy'){const ta=$('repTxt');const done=()=>{$('cpFb').textContent='Copied! Now paste it in Toddle.';$('cpFb').className='fb good'};
+    navigator.clipboard?.writeText(ta.value).then(done).catch(()=>{ta.focus();ta.select();$('cpFb').textContent='Text selected: press Ctrl+C (or ⌘+C) to copy.'});return}
+  if(t.id==='reset'){if(t.dataset.sure){S=fresh();save();t.textContent='Start over';delete t.dataset.sure;render()}else{t.dataset.sure=1;t.textContent='Click again to erase everything'}}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.note!==undefined){S.notes[t.dataset.note]=t.value;save();const cf=$('closeFb');if(cf&&t.value.trim().length>=20&&cf.textContent.startsWith('Write'))cf.textContent=''}
+  if(t.dataset.v){S.v[t.dataset.v]=t.value;if(t.id==='cb')$('cbv').textContent=t.value;save()}
+  if(t.id==='team'){S.team=t.value;save()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
+  const id=e.target.id;
+  if(id.startsWith('in-'))document.querySelector(`[data-check="${id.slice(3)}"]`)?.click();
+  if(id==='unscr')$('unscrBtn').click();
+  if(id==='team')$('go').click();
+});
+render();
+const clockTimer=setInterval(tick,1000);
+}
+</script>
+</body>
+</html>
 
