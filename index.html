@@ -188,7 +188,7 @@ function tick(){
   $('clock').textContent=`${mm}:${ss} / 65:00`;
   let acc=0,exp=0;for(let i=0;i<PLAN.length;i++){if(m>=acc)exp=i;acc+=PLAN[i][1]}
   const st=stage(),msg=$('paceMsg');
-  if(sec>=65*60){msg.textContent='Time is up! Copy your report and submit it on Toddle.';msg.className='warn'}
+  if(sec>=65*60){msg.textContent='Time is up! Copy your report and email it to your teacher.';msg.className='warn'}
   else if(st<exp){msg.textContent=`Behind schedule: you should be on ${PLAN[exp][0]}. Speed up!`;msg.className='warn'}
   else{msg.textContent=`On track. Target now: ${PLAN[exp][0]}.`;msg.className=''}
 }
@@ -202,7 +202,7 @@ function briefing(){
    <li>Each file ends with an <b>investigator's note</b> (1–2 sentences). Your notes go into your final report, so write real sentences.</li>
    <li>You start with 100 credibility points. A wrong answer costs 2, and a hint costs 10.</li>
    <li>Each solved file gives you an evidence tag. In the Verdict, the six tags reveal the password.</li>
-   <li>At the end, copy your report and submit it on Toddle. If time runs out, submit what you have.</li>
+   <li>At the end, copy your report and email it to your teacher. If time runs out, send what you have.</li>
   </ol>
   <label for="team">Team members' names</label>
   <div class="row"><input type="text" id="team" value="${esc(S.team)}" placeholder="e.g. Amira, Lucas, Zoé"><button class="b" id="go">${S.start?'Continue the case':'Open the case and start the clock'}</button></div>
@@ -287,8 +287,8 @@ document.addEventListener('click',e=>{
   if(t.id==='close'){const i=+t.dataset.i;if((S.notes[i]||'').trim().length<20){$('closeFb').textContent='Write a real investigator\'s note (at least one full sentence) first.';return}
     S.done[i]=true;S.newTag=i;S.view=i+2;render();return}
   if(t.id==='unscrBtn'){if(norm($('unscr').value)==='honest'){S.unscr=true;S.v.final=true;render()}else{S.score=Math.max(0,S.score-2);tags();save();$('unFb').textContent='Not it (−2). Hint: it\'s the word Othello keeps using for Iago.';$('unFb').className='fb bad'}return}
-  if(t.id==='build'){$('rep').innerHTML=`<label for="repTxt">Your report: copy it and paste it into the Toddle assignment</label><textarea id="repTxt" class="report" readonly>${esc(report())}</textarea><div class="row" style="margin-top:8px"><button class="b" id="copy">Copy report</button><span id="cpFb" class="fb"></span></div>`;return}
-  if(t.id==='copy'){const ta=$('repTxt');const done=()=>{$('cpFb').textContent='Copied! Now paste it in Toddle.';$('cpFb').className='fb good'};
+  if(t.id==='build'){$('rep').innerHTML=`<label for="repTxt">Your report: copy it and paste it into an email to your teacher</label><textarea id="repTxt" class="report" readonly>${esc(report())}</textarea><div class="row" style="margin-top:8px"><button class="b" id="copy">Copy report</button><span id="cpFb" class="fb"></span></div>`;return}
+  if(t.id==='copy'){const ta=$('repTxt');const done=()=>{$('cpFb').textContent='Copied! Now paste it into an email to your teacher.';$('cpFb').className='fb good'};
     navigator.clipboard?.writeText(ta.value).then(done).catch(()=>{ta.focus();ta.select();$('cpFb').textContent='Text selected: press Ctrl+C (or ⌘+C) to copy.'});return}
   if(t.id==='reset'){if(t.dataset.sure){S=fresh();save();t.textContent='Start over';delete t.dataset.sure;render()}else{t.dataset.sure=1;t.textContent='Click again to erase everything'}}
 });
@@ -311,4 +311,3 @@ const clockTimer=setInterval(tick,1000);
 </script>
 </body>
 </html>
-
