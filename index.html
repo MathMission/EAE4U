@@ -73,13 +73,14 @@ footer{color:var(--soft);font-size:14px;margin-top:24px}
 @media (prefers-reduced-motion:reduce){.tag.new{animation:none}.mark{transition:none}}
 @media(max-width:700px){.top{grid-template-columns:minmax(0,1fr)}.grid2{grid-template-columns:minmax(0,1fr)}.seg span{display:none}}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div>
       <h1>Case File 2.3: The Night of the Brawl</h1>
-      <p class="sub"><i>Othello</i>, Act 2, Scene 3 · EAE4U · an investigation for teams of 2 or 3, with no teacher needed</p>
+      <p class="sub"><i>Othello</i>, Act 2, Scene 3 · EAE4U · a 65-minute investigation for teams of 2 or 3, with no teacher needed</p>
       <div class="row"><span class="score" id="score">Credibility: 100</span></div>
       <div class="tags" id="tags" aria-label="Evidence tags collected"></div>
     </div>
@@ -100,10 +101,14 @@ footer{color:var(--soft);font-size:14px;margin-top:24px}
     </div>
   </header>
 
+  <section class="pace" aria-label="65-minute plan">
+    <div class="bar" id="bar"></div>
+    <div class="paceinfo"><span class="clock" id="clock">00:00 / 65:00</span><span id="paceMsg">The clock starts when you open the case.</span></div>
+  </section>
 
   <nav class="tabs" id="tabs"></nav>
   <main class="card" id="view"></main>
-  <footer>Your progress is saved in this browser. If you switch devices, continue on the first one. <button class="b alt" id="reset" style="margin-left:8px">Start over</button></footer>
+  <footer>Your progress is saved in this browser. If you switch devices, continue on the first one. <button class="b alt" id="reset" style="margin-left:8px">Start over</button> <span style="opacity:.45;font-size:12px;margin-left:8px">v5</span></footer>
 </div>
 
 <script>
@@ -111,6 +116,7 @@ footer{color:var(--soft);font-size:14px;margin-top:24px}
 const r=s=>s.split('').reverse().join('');
 const norm=s=>(s||'').toLowerCase().replace(/[^a-z]/g,'').replace(/^the(?=.)/,'');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PLAN=[['Briefing',4],['File 1',6],['File 2',7],['File 3',7],['File 4',6],['File 5',7],['File 6',8],['Verdict',15],['Submit',5]];
 const FILES=[
 {t:'The Order',letter:'T',story:'The wedding celebration is winding down. Othello and Desdemona head off to bed, but first the general hands someone the night watch. The moment Othello is gone, Iago goes to work on Cassio.',
 read:'From the start of the scene until Cassio agrees to go and call the Cypriot gentlemen in.',
@@ -168,6 +174,26 @@ function tabs(){
   const names=['Briefing',...FILES.map((f,i)=>'File '+(i+1)),'Verdict'];
   $('tabs').innerHTML=names.map((n,i)=>`<button data-tab="${i}" class="${S.view===i?'cur':''}" ${unlocked(i)?'':'disabled'}>${unlocked(i)?'':'🔒 '}${n}${i>0&&i<7&&S.done[i-1]?' ✓':''}</button>`).join('');
 }
+function stage(){if(!S.start)return 0;const d=S.done.filter(Boolean).length;return S.v.final?8:1+d}
+function pace(){
+  let acc=0;const tot=65;
+  const st=stage();
+  $('bar').innerHTML=PLAN.map((p,i)=>{const w=p[1]/tot*100;return `<div class="seg ${i<st?'done':''}" style="width:${w}%"><span>${p[0]}</span></div>`}).join('')+'<div class="mark" id="mark"></div>';
+  tick();
+}
+function tick(){
+  if(!S.start){$('mark').style.left='0';return}
+  const sec=Math.floor((Date.now()-S.start)/1000),m=Math.min(sec/60,65);
+  $('mark').style.left=`calc(${m/65*100}% - 2px)`;
+  const mm=String(Math.floor(sec/60)).padStart(2,'0'),ss=String(sec%60).padStart(2,'0');
+  $('clock').textContent=`${mm}:${ss} / 65:00`;
+  let acc=0,exp=0;for(let i=0;i<PLAN.length;i++){if(m>=acc)exp=i;acc+=PLAN[i][1]}
+  const st=stage(),msg=$('paceMsg');
+  if(sec>=65*60){msg.textContent='Time is up! Download your report PDF and email it to your teacher.';msg.className='warn'}
+  else if(st<exp){msg.textContent=`Behind schedule: you should be on ${PLAN[exp][0]}. Speed up!`;msg.className='warn'}
+  else{msg.textContent=`On track. Target now: ${PLAN[exp][0]}.`;msg.className=''}
+}
+
 function briefing(){
   return `<h2>Briefing</h2>
   <p>Last night, someone ruined the celebration in Cyprus. A brawl broke out on the watch, the alarm bell woke up the island, and the governor, Montano, was wounded. Lieutenant Cassio has already been fired. Your team works for the Cyprus Watch, and your job is to find out who <b>really</b> caused it.</p>
@@ -177,10 +203,10 @@ function briefing(){
    <li>Each file ends with an <b>investigator's note</b> (1–2 sentences). Your notes go into your final report, so write real sentences.</li>
    <li>You start with 100 credibility points. A wrong answer costs 2, and a hint costs 10.</li>
    <li>Each solved file gives you an evidence tag. In the Verdict, the six tags reveal the password.</li>
-   <li>At the end, copy your report and email it to your teacher. If the period ends before you finish, send what you have.</li>
+   <li>At the end, download your report as a PDF (it's named with your team's names) and email it to your teacher. If time runs out, send what you have.</li>
   </ol>
   <label for="team">Team members' names</label>
-  <div class="row"><input type="text" id="team" value="${esc(S.team)}" placeholder="e.g. Amira, Lucas, Zoé"><button class="b" id="go">${S.start?'Continue the case':'Open the case'}</button></div>
+  <div class="row"><input type="text" id="team" value="${esc(S.team)}" placeholder="e.g. Amira, Lucas, Zoé"><button class="b" id="go">${S.start?'Continue the case':'Open the case and start the clock'}</button></div>
   <p class="fb bad" id="teamFb"></p>`;
 }
 function fileView(i){
@@ -194,7 +220,7 @@ function fileView(i){
     <div class="fb" id="fb-${k}"></div>
     ${ok?'':(S.hinted[k]?`<p class="hint">Hint: ${esc(q.h)}</p>`:`<button class="b alt" data-hint="${k}">Hint (−10)</button>`)}</div>`}).join('');
   const all=f.qs.every((q,j)=>S.solved[i+'-'+j]);
-  return `<div class="meta"><span>File ${i+1} of 6</span></div>
+  return `<div class="meta"><span>File ${i+1} of 6</span><span>Target time: ${PLAN[i+1][1]} min</span></div>
   <h2>${f.t}</h2><p>${f.story}</p>
   <div class="read"><b>Read:</b> ${f.read}</div>${qs}
   <label for="note-${i}">Investigator's note: ${esc(f.note)}</label>
@@ -219,10 +245,10 @@ function verdict(){
   return h;
 }
 function report(){
-  const v=S.v;
+  const v=S.v;const sec=S.start?Math.floor((Date.now()-S.start)/60000):0;
   return `CASE FILE 2.3 – OTHELLO ACT 2 SCENE 3 – EAE4U
 Team: ${S.team}
-Credibility score: ${S.score}/100
+Credibility score: ${S.score}/100 · Time used: ${sec} min
 Files closed: ${S.done.filter(Boolean).length}/6 · Password found: ${S.unscr?'HONEST':'no'}
 
 INVESTIGATOR'S NOTES
@@ -236,13 +262,13 @@ Why: ${v.cbw||'(none)'}
 
 What Othello should have asked: ${v.sen||'(none)'}
 
-BONUS:
+BONUS (group chat):
 `;
 }
 
 function render(){
   if(S.view>0&&!unlocked(S.view))S.view=0;
-  tags();tabs();
+  tags();tabs();pace();
   $('view').innerHTML=S.view===0?briefing():S.view===7?verdict():fileView(S.view-1);
   S.newTag=-1;save();
 }
@@ -262,7 +288,27 @@ document.addEventListener('click',e=>{
   if(t.id==='close'){const i=+t.dataset.i;if((S.notes[i]||'').trim().length<20){$('closeFb').textContent='Write a real investigator\'s note (at least one full sentence) first.';return}
     S.done[i]=true;S.newTag=i;S.view=i+2;render();return}
   if(t.id==='unscrBtn'){if(norm($('unscr').value)==='honest'){S.unscr=true;S.v.final=true;render()}else{S.score=Math.max(0,S.score-2);tags();save();$('unFb').textContent='Not it (−2). Hint: it\'s the word Othello keeps using for Iago.';$('unFb').className='fb bad'}return}
-  if(t.id==='build'){$('rep').innerHTML=`<label for="repTxt">Your report: copy it and paste it into an email to your teacher</label><textarea id="repTxt" class="report" readonly>${esc(report())}</textarea><div class="row" style="margin-top:8px"><button class="b" id="copy">Copy report</button><span id="cpFb" class="fb"></span></div>`;return}
+  if(t.id==='build'){$('rep').innerHTML=`<label for="repTxt">Your report. You can still edit it here, for example to add the bonus mission at the end.</label><textarea id="repTxt" class="report">${esc(report())}</textarea><div class="row" style="margin-top:8px"><button class="b" id="pdf">Download our report (PDF)</button><button class="b alt" id="copy">Copy text</button></div><p id="cpFb" class="fb"></p><p>Then email the PDF to your teacher.</p>`;return}
+  if(t.id==='pdf'){const fb=$('cpFb');
+    if(!window.jspdf){fb.textContent='The PDF tool didn\'t load. Use "Copy text" and paste the report into an email instead.';fb.className='fb bad';return}
+    try{
+      const doc=new window.jspdf.jsPDF({unit:'pt',format:'letter'});
+      const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=54;let y=M;
+      doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text('Case File 2.3: The Night of the Brawl',M,y);y+=18;
+      doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text('Othello, Act 2, Scene 3 · EAE4U',M,y);y+=22;
+      doc.setFontSize(11);
+      for(const line of $('repTxt').value.split('\n')){
+        const parts=line.trim()===''?['']:doc.splitTextToSize(line,W-2*M);
+        const head=/^[A-Z][A-Z' –0-9.-]{6,}$/.test(line.trim());
+        doc.setFont('helvetica',head?'bold':'normal');
+        for(const pt of parts){if(y>H-M){doc.addPage();y=M}doc.text(pt,M,y);y+=15}
+      }
+      const names=(S.team||'Team').split(/,|&|\/|\band\b|\bet\b/i).map(s=>s.trim()).filter(Boolean)
+        .map(s=>s.replace(/[\\/:*?"<>|#%{}~,;.'`]/g,'').replace(/\s+/g,'_')).filter(Boolean);
+      doc.save(('Othello2.3-'+names.join('-')).slice(0,120)+'.pdf');
+      fb.textContent='PDF downloaded. Check your Downloads folder, then email it to your teacher.';fb.className='fb good';
+    }catch(err){fb.textContent='Something went wrong. Use "Copy text" and paste the report into an email instead.';fb.className='fb bad'}
+    return}
   if(t.id==='copy'){const ta=$('repTxt');const done=()=>{$('cpFb').textContent='Copied! Now paste it into an email to your teacher.';$('cpFb').className='fb good'};
     navigator.clipboard?.writeText(ta.value).then(done).catch(()=>{ta.focus();ta.select();$('cpFb').textContent='Text selected: press Ctrl+C (or ⌘+C) to copy.'});return}
   if(t.id==='reset'){if(t.dataset.sure){S=fresh();save();t.textContent='Start over';delete t.dataset.sure;render()}else{t.dataset.sure=1;t.textContent='Click again to erase everything'}}
@@ -281,6 +327,7 @@ document.addEventListener('keydown',e=>{
   if(id==='team')$('go').click();
 });
 render();
+const clockTimer=setInterval(tick,1000);
 }
 </script>
 </body>
