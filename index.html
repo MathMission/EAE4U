@@ -79,7 +79,7 @@ footer{color:var(--soft);font-size:14px;margin-top:24px}
   <header class="top">
     <div>
       <h1>Case File 2.3: The Night of the Brawl</h1>
-      <p class="sub"><i>Othello</i>, Act 2, Scene 3 · EAE4U · a 65-minute investigation for teams of 2 or 3, with no teacher needed</p>
+      <p class="sub"><i>Othello</i>, Act 2, Scene 3 · EAE4U · an investigation for teams of 2 or 3, with no teacher needed</p>
       <div class="row"><span class="score" id="score">Credibility: 100</span></div>
       <div class="tags" id="tags" aria-label="Evidence tags collected"></div>
     </div>
@@ -100,10 +100,6 @@ footer{color:var(--soft);font-size:14px;margin-top:24px}
     </div>
   </header>
 
-  <section class="pace" aria-label="65-minute plan">
-    <div class="bar" id="bar"></div>
-    <div class="paceinfo"><span class="clock" id="clock">00:00 / 65:00</span><span id="paceMsg">The clock starts when you open the case.</span></div>
-  </section>
 
   <nav class="tabs" id="tabs"></nav>
   <main class="card" id="view"></main>
@@ -115,11 +111,10 @@ footer{color:var(--soft);font-size:14px;margin-top:24px}
 const r=s=>s.split('').reverse().join('');
 const norm=s=>(s||'').toLowerCase().replace(/[^a-z]/g,'').replace(/^the(?=.)/,'');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const PLAN=[['Briefing',4],['File 1',6],['File 2',7],['File 3',7],['File 4',6],['File 5',7],['File 6',8],['Verdict',15],['Submit',5]];
 const FILES=[
 {t:'The Order',letter:'T',story:'The wedding celebration is winding down. Othello and Desdemona head off to bed, but first the general hands someone the night watch. The moment Othello is gone, Iago goes to work on Cassio.',
 read:'From the start of the scene until Cassio agrees to go and call the Cypriot gentlemen in.',
-qs:[{p:'Who does Othello leave in charge of the guard tonight?',a:['oissac','oissaclehcim','leahcim'].map(r),h:'Othello calls him "Good Michael".'},
+qs:[{p:'Who does Othello leave in charge of the guard tonight?',a:['oissac','oissacleahcim','leahcim'].map(r),h:'Othello calls him "Good Michael".'},
 {p:'Iago tries to start the party early. Fill in the blank: <i>"\'tis not yet ___ o\' th\' clock."</i>',a:['net'].map(r),h:'It\'s a number, and it\'s earlier than eleven.'},
 {p:'Cassio admits he has <i>"very poor and unhappy ___ for drinking."</i>',a:['sniarb','niarb'].map(r),h:'It\'s a part of the body you think with.'}],
 note:'Cassio says no to drinking at first. What does Iago do to change his mind? Give one tactic.'},
@@ -152,7 +147,7 @@ read:'From Cassio\'s lament to the end of the scene, including Iago\'s soliloquy
 qs:[{p:'Which word does Cassio repeat three times in a row?',a:['noitatuper'].map(r),h:'It\'s what people think of you.'},
 {p:'Iago\'s advice: <i>"Our general\'s wife is now the ___."</i>',a:['lareneg'].map(r),h:'Who really has power over Othello now?'},
 {p:'Iago\'s plan for Desdemona: <i>"So will I turn her virtue into ___."</i>',a:['hctip'].map(r),h:'It\'s a black, sticky tar.'},
-{p:'Iago to Roderigo: <i>"we work by wit, and not by ___."</i>',a:['tfarchtiw'].map(r),h:'It\'s magic, the kind Brabantio accused Othello of using.'}],
+{p:'Iago to Roderigo: <i>"we work by wit, and not by ___."</i>',a:['tfarchctiw'].map(r),h:'It\'s magic, the kind Brabantio accused Othello of using.'}],
 note:'Iago asks how anyone can call him a villain when his advice is good. Answer him in 1–2 sentences.'}];
 
 const KEY='cf23-state-v1';
@@ -173,26 +168,6 @@ function tabs(){
   const names=['Briefing',...FILES.map((f,i)=>'File '+(i+1)),'Verdict'];
   $('tabs').innerHTML=names.map((n,i)=>`<button data-tab="${i}" class="${S.view===i?'cur':''}" ${unlocked(i)?'':'disabled'}>${unlocked(i)?'':'🔒 '}${n}${i>0&&i<7&&S.done[i-1]?' ✓':''}</button>`).join('');
 }
-function stage(){if(!S.start)return 0;const d=S.done.filter(Boolean).length;return S.v.final?8:1+d}
-function pace(){
-  let acc=0;const tot=65;
-  const st=stage();
-  $('bar').innerHTML=PLAN.map((p,i)=>{const w=p[1]/tot*100;return `<div class="seg ${i<st?'done':''}" style="width:${w}%"><span>${p[0]}</span></div>`}).join('')+'<div class="mark" id="mark"></div>';
-  tick();
-}
-function tick(){
-  if(!S.start){$('mark').style.left='0';return}
-  const sec=Math.floor((Date.now()-S.start)/1000),m=Math.min(sec/60,65);
-  $('mark').style.left=`calc(${m/65*100}% - 2px)`;
-  const mm=String(Math.floor(sec/60)).padStart(2,'0'),ss=String(sec%60).padStart(2,'0');
-  $('clock').textContent=`${mm}:${ss} / 65:00`;
-  let acc=0,exp=0;for(let i=0;i<PLAN.length;i++){if(m>=acc)exp=i;acc+=PLAN[i][1]}
-  const st=stage(),msg=$('paceMsg');
-  if(sec>=65*60){msg.textContent='Time is up! Copy your report and email it to your teacher.';msg.className='warn'}
-  else if(st<exp){msg.textContent=`Behind schedule: you should be on ${PLAN[exp][0]}. Speed up!`;msg.className='warn'}
-  else{msg.textContent=`On track. Target now: ${PLAN[exp][0]}.`;msg.className=''}
-}
-
 function briefing(){
   return `<h2>Briefing</h2>
   <p>Last night, someone ruined the celebration in Cyprus. A brawl broke out on the watch, the alarm bell woke up the island, and the governor, Montano, was wounded. Lieutenant Cassio has already been fired. Your team works for the Cyprus Watch, and your job is to find out who <b>really</b> caused it.</p>
@@ -202,10 +177,10 @@ function briefing(){
    <li>Each file ends with an <b>investigator's note</b> (1–2 sentences). Your notes go into your final report, so write real sentences.</li>
    <li>You start with 100 credibility points. A wrong answer costs 2, and a hint costs 10.</li>
    <li>Each solved file gives you an evidence tag. In the Verdict, the six tags reveal the password.</li>
-   <li>At the end, copy your report and email it to your teacher. If time runs out, send what you have.</li>
+   <li>At the end, copy your report and email it to your teacher. If the period ends before you finish, send what you have.</li>
   </ol>
   <label for="team">Team members' names</label>
-  <div class="row"><input type="text" id="team" value="${esc(S.team)}" placeholder="e.g. Amira, Lucas, Zoé"><button class="b" id="go">${S.start?'Continue the case':'Open the case and start the clock'}</button></div>
+  <div class="row"><input type="text" id="team" value="${esc(S.team)}" placeholder="e.g. Amira, Lucas, Zoé"><button class="b" id="go">${S.start?'Continue the case':'Open the case'}</button></div>
   <p class="fb bad" id="teamFb"></p>`;
 }
 function fileView(i){
@@ -219,7 +194,7 @@ function fileView(i){
     <div class="fb" id="fb-${k}"></div>
     ${ok?'':(S.hinted[k]?`<p class="hint">Hint: ${esc(q.h)}</p>`:`<button class="b alt" data-hint="${k}">Hint (−10)</button>`)}</div>`}).join('');
   const all=f.qs.every((q,j)=>S.solved[i+'-'+j]);
-  return `<div class="meta"><span>File ${i+1} of 6</span><span>Target time: ${PLAN[i+1][1]} min</span></div>
+  return `<div class="meta"><span>File ${i+1} of 6</span></div>
   <h2>${f.t}</h2><p>${f.story}</p>
   <div class="read"><b>Read:</b> ${f.read}</div>${qs}
   <label for="note-${i}">Investigator's note: ${esc(f.note)}</label>
@@ -244,10 +219,10 @@ function verdict(){
   return h;
 }
 function report(){
-  const v=S.v;const sec=S.start?Math.floor((Date.now()-S.start)/60000):0;
+  const v=S.v;
   return `CASE FILE 2.3 – OTHELLO ACT 2 SCENE 3 – EAE4U
 Team: ${S.team}
-Credibility score: ${S.score}/100 · Time used: ${sec} min
+Credibility score: ${S.score}/100
 Files closed: ${S.done.filter(Boolean).length}/6 · Password found: ${S.unscr?'HONEST':'no'}
 
 INVESTIGATOR'S NOTES
@@ -267,7 +242,7 @@ BONUS:
 
 function render(){
   if(S.view>0&&!unlocked(S.view))S.view=0;
-  tags();tabs();pace();
+  tags();tabs();
   $('view').innerHTML=S.view===0?briefing():S.view===7?verdict():fileView(S.view-1);
   S.newTag=-1;save();
 }
@@ -306,7 +281,6 @@ document.addEventListener('keydown',e=>{
   if(id==='team')$('go').click();
 });
 render();
-const clockTimer=setInterval(tick,1000);
 }
 </script>
 </body>
